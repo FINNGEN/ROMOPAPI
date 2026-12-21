@@ -6,6 +6,8 @@ source("tests/testthat/setup.R")
 # List of conceptIds to extract
 conceptIds <- c(
     317009, # Snomed: Asthma
+    255573, # Snomed: COPD. Listed on its own so its tree gets into the person bridge
+    # (it is otherwise only reached through 320136/4024567, which are excluded below).
     45596282, # ICD10: Asthma
     21601855, # ATC level 4: C10AA (Statins)
     320136, # Big graph, parent of Asthma snomed concept (Disorders of the respiratory system)
