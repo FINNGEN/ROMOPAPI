@@ -7,17 +7,24 @@ usage() {
   cat <<EOF
 Usage: $0 [--dry-run] <project.dataset> <gcs_output_path>
 
-Export the four ROMOPAPI precomputed counts tables (stratified_code_counts,
-stratified_persons, code_counts, observed_persons_counts_stratified) from
-BigQuery straight to Google Cloud Storage: one folder per table under
-gcs_output_path, each containing the
-table data as CSV shard(s) (empty string for NULL cells) and the table
-schema as schema.json. Uses \`bq extract\` (a server-side BigQuery job)
+Export all ROMOPAPI precomputed counts tables (stratified_code_counts,
+stratified_persons, stratified_measurements, code_counts,
+observed_persons_counts_stratified) from BigQuery straight to Google Cloud
+Storage, laid out as:
+
+  <gcs_output_path>/
+    <table_name>/
+      schema.json                     (BigQuery table schema)
+      data/<table_name>-*.parquet     (one or more Parquet shards,
+                                       Snappy-compressed, native NULLs)
+
+BigQuery splits a table into several shards when it is larger than 1 GB.
+Uses \`bq extract\` (a server-side BigQuery job)
 rather than \`bq query\`, so it stays fast even on large production tables
 that would otherwise have to be paged through the CLI row by row.
 
 Arguments:
-  project.dataset    BigQuery project and dataset holding all 3 tables,
+  project.dataset    BigQuery project and dataset holding all the tables,
                       e.g. fg-production-sandbox-46.finngen_omop_result_dev
   gcs_output_path     Destination GCS path, e.g. gs://mytmpbucket/tmp
 
@@ -64,7 +71,14 @@ esac
 PROJECT="${PROJECT_DATASET%%.*}"
 DATASET="${PROJECT_DATASET#*.}"
 
-TABLES=("stratified_code_counts" "stratified_persons" "code_counts" "observed_persons_counts_stratified")
+TABLES=(
+  "stratified_code_counts"
+  "stratified_persons"
+  "stratified_measurements"
+  "code_counts"
+  "observed_persons_counts_stratified"
+)
+
 
 if [ "${DRY_RUN}" = true ]; then
   for TABLE in "${TABLES[@]}"; do
@@ -89,11 +103,10 @@ for TABLE in "${TABLES[@]}"; do
 
   echo "[${TABLE}] extracting data to GCS..."
   bq extract \
-    --destination_format=CSV \
-    --field_delimiter=',' \
-    --print_header=true \
+    --destination_format=PARQUET \
+    --compression=SNAPPY \
     "${TABLE_REF}" \
-    "${TABLE_GCS_PREFIX}/${TABLE}-*.csv"
+    "${TABLE_GCS_PREFIX}/data/${TABLE}-*.parquet"
 done
 
 echo "Done. Output written to ${GCS_OUTPUT_PATH}"
