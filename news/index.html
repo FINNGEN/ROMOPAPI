@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">ROMOPAPI</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2.4.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2.5.0</span>
       </span>
     </div>
 
@@ -57,6 +57,16 @@
       <small>Source: <a href="https://github.com/javier-gracia-tabuenca-tuni/ROMOPAPI/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="2.5.0" id="romopapi-250">ROMOPAPI 2.5.0<a class="anchor" aria-label="anchor" href="#romopapi-250"></a></h2>
+<ul><li>New /getPersonCountsPrevalence endpoint, returning per-year person counts for each tagged concept set alongside the population at risk, from a new <code>observed_persons_counts_stratified</code> table</li>
+<li>New /getPersonCountsIncidence and /getPersonCountsIncidenceFilters endpoints, counting each person only in the year of their first-ever record of the concept set</li>
+<li>New /getMeasurementValueHistogram endpoint, returning a robust (median ± 7·MAD) histogram of measured values per tagged concept set and unit, from a new <code>stratified_measurements</code> table</li>
+<li>/report includes prevalence and incidence plots, and a measured values histogram for Measurement concepts</li>
+<li>All SQL templates now live only in <code>inst/sql/sql_server/</code> and are translated by SqlRender; the BigQuery copies were removed</li>
+<li>Fixed concept 0 leaking into <code>code_counts</code>, mappings and stratified counts</li>
+<li>Fixed prevalence queries with several concept sets failing on BigQuery</li>
+</ul></div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="2.4.0" id="romopapi-240">ROMOPAPI 2.4.0<a class="anchor" aria-label="anchor" href="#romopapi-240"></a></h2>
 <ul><li>/getCodeCounts is split into /getConceptRelationships (concept tree and concept details) and /getCodeCountsStratified (per-stratum record counts)</li>
