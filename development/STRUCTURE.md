@@ -69,7 +69,7 @@ one and behaves as you'd expect:
 A few things depart from the standard layout:
 
 - **Non-standard files kept in the repo:** `Dockerfile` / `.dockerignore`
-  (production image), `.github/` (CI), `development/` (this doc + `STYLE.md` —
+  (production image), `.github/` (CI), `development/` (this doc + `STYLE.md` + design notes —
   contributor guides, excluded from the build via `.Rbuildignore`),
   `CLAUDE.md` / `AGENTS.md` + `.claude/` (agent instructions and skills),
   `R/api.R` (a superseded `create_api()` stub — see §4).
@@ -163,7 +163,7 @@ templates (`inst/sql/sql_server/appendToStratifiedPersonsTable.sql`),
 just `SELECT DISTINCT` instead of `COUNT`/`GROUP BY`. `COUNT(DISTINCT person_id)`
 over this table is exact on every backend (unlike a sketch, it works the same
 on SQLite and BigQuery) and is what `code_counts` (§2c), `getPersonCountsFilters()`
-and `getPersonCountsUpset()` (§3) build on. See `.scratchpad/no_HLL_or_sketches.md` for why sketches
+and `getPersonCountsUpset()` (§3) build on. See [`no_HLL_or_sketches.md`](no_HLL_or_sketches.md) for why sketches
 (HLL/KMV/Theta) were rejected in favor of this exact bridge: strata are small
 (median ~5 persons/row) so exact overlap is cheap, and sketches either can't
 intersect at all (HLL) or need to sample nearly the whole set to resolve the
